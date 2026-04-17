@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فحص كلمة المرور</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: url("/static/bg.jpg") no-repeat center center;
+    background-size: cover;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.08);
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    width: 430px;
+    padding: 30px;
+    border-radius: 22px;
+    background: rgba(15, 20, 30, 0.22);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 0 45px rgba(0,255,255,0.18);
+    color: white;
+    text-align: center;
+}
+
+h2 {
+    margin: 0 0 14px;
+    font-size: 32px;
+}
+
+.instructions {
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 18px;
+    color: #f1f5f9;
+}
+
+.input-box {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 15px;
+}
+
+button {
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.show-btn { background: #3f3f46; color: white; }
+.copy-btn { background: #f59e0b; color: white; }
+.check { background: #2563eb; color: white; }
+.generate { background: #16a34a; color: white; }
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.result {
+    margin-top: 16px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.bar-wrap {
+    margin-top: 12px;
+    width: 100%;
+    height: 12px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 999px;
+    transition: 0.3s;
+}
+
+.footer {
+    margin-top: 18px;
+    color: #e2e8f0;
+    font-size: 13px;
+}
+
+.footer span {
+    color: #67e8f9;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔐 فحص قوة كلمة المرور</h2>
+
+    <div class="instructions">
+        • 8 أحرف على الأقل<br>
+        • حرف كبير وصغير<br>
+        • رقم واحد<br>
+        • رمز خاص مثل ! @ # $
+    </div>
+
+    <form method="POST">
+        <div class="input-box">
+            <button type="button" class="copy-btn" onclick="copyPassword()">📋</button>
+            <button type="button" class="show-btn" onclick="togglePassword()">👁</button>
+            <input id="password" type="password" name="password" placeholder="اكتب كلمة المرور" value="{{ password }}">
+        </div>
+
+        <div class="actions">
+            <button class="generate" name="generate" type="submit">توليد كلمة قوية</button>
+            <button class="check" type="submit">فحص</button>
+        </div>
+    </form>
+
+    {% if result %}
+    <div class="result">{{ result }}</div>
+
+    <div class="bar-wrap">
+        <div class="bar" id="bar"></div>
+    </div>
+    {% endif %}
+
+    <div class="footer">⚡ Developed by <span>SB</span></div>
+</div>
+
+<script>
+function togglePassword() {
+    const input = document.getElementById("password");
+    input.type = input.type === "password" ? "text" : "password";
+}
+
+function copyPassword() {
+    const input = document.getElementById("password");
+    if (!input.value) return;
+    navigator.clipboard.writeText(input.value).then(() => {
+        alert("تم النسخ!");
+    });
+}
+
+const result = "{{ result }}";
+const bar = document.getElementById("bar");
+
+if (bar) {
+    if (result.includes("ضعيفة")) {
+        bar.style.width = "30%";
+        bar.style.background = "red";
+    } else if (result.includes("متوسطة")) {
+        bar.style.width = "65%";
+        bar.style.background = "orange";
+    } else {
+        bar.style.width = "100%";
+        bar.style.background = "lime";
+    }
+}
+</script>
+
+</body>
+</html>
